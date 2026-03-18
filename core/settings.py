@@ -38,7 +38,8 @@ INSTALLED_APPS = [
     'modules.inventory',
     'modules.warehouse',
     'modules.category',
-    'modules.transaction'
+    'modules.transaction',
+    'modules.dashboard'
 ]
 
 MIDDLEWARE = [

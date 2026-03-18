@@ -6,4 +6,5 @@ urlpatterns = [
     path('api/inventory/', include('modules.inventory.urls')),
     path('api/warehouse/', include('modules.warehouse.urls')),
     path('api/transactions/', include('modules.transaction.urls')),
+    path('api/dashboard/', include('modules.dashboard.urls')),
 ]

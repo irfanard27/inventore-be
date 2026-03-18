@@ -10,7 +10,7 @@ from modules.warehouse.models import Warehouse
 class TransactionService:
     
     @staticmethod
-    def create_draft_transaction(inventory_id, transaction_type, quantity, timestamp, notes=None):
+    def create_draft_transaction(inventory_id, transaction_type, quantity, notes=None):
         """Create a draft transaction (doesn't update inventory yet)"""
         try:
             inventory = Inventory.objects.get(id=inventory_id)
@@ -18,7 +18,6 @@ class TransactionService:
                 inventory=inventory,
                 transaction_type=transaction_type,
                 quantity=quantity,
-                timestamp=timestamp,
                 notes=notes,
                 status='draft'
             )
@@ -68,7 +67,7 @@ class TransactionService:
             csv_reader = csv.DictReader(io.StringIO(csv_content))
             
             # Validate required columns
-            required_columns = ['sku', 'warehouse', 'transaction_type', 'quantity', 'timestamp']
+            required_columns = ['sku', 'warehouse', 'transaction_type', 'quantity']
             if not all(col in csv_reader.fieldnames for col in required_columns):
                 missing_cols = [col for col in required_columns if col not in csv_reader.fieldnames]
                 raise ValueError(f"Missing required columns: {missing_cols}")
@@ -147,17 +146,10 @@ class TransactionService:
         if row['transaction_type'] == 'sale' and inventory.quantity_on_hand + quantity < 0:
             raise ValueError(f"Insufficient stock: Current quantity is {inventory.quantity_on_hand}, cannot sell {abs(quantity)}")
         
-        # Validate timestamp
-        try:
-            timestamp = datetime.fromisoformat(row['timestamp'].replace('Z', '+00:00'))
-        except ValueError:
-            raise ValueError(f"Invalid timestamp format: {row['timestamp']}. Use ISO format.")
-        
         return {
             'inventory': inventory,
             'transaction_type': row['transaction_type'],
             'quantity': quantity,
-            'timestamp': timestamp,
             'notes': row.get('notes', '')
         }
     
@@ -169,7 +161,6 @@ class TransactionService:
             inventory=validated_data['inventory'],
             transaction_type=validated_data['transaction_type'],
             quantity=validated_data['quantity'],
-            timestamp=validated_data['timestamp'],
             notes=validated_data['notes'],
             status='completed'  # Bulk imports are auto-completed
         )
@@ -184,5 +175,5 @@ class TransactionService:
         """Get all transactions"""
         return Transaction.objects.select_related(
             'inventory', 'inventory__warehouse', 'inventory__category'
-        ).order_by('-timestamp')
+        ).order_by('-created_at')
    

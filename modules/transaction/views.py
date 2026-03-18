@@ -48,7 +48,7 @@ def list_transactions(request):
             }, status=status.HTTP_400_BAD_REQUEST)
         
         # Validate sort options
-        valid_sort_options = ['created', 'updated', 'timestamp', 'quantity']
+        valid_sort_options = ['created', 'updated', 'quantity']
         if sort_by and sort_by not in valid_sort_options:
             return Response({
                 'error': f'Invalid sort_by. Must be one of: {valid_sort_options}'
@@ -70,8 +70,6 @@ def list_transactions(request):
             transactions = transactions.order_by('-created_at')
         elif sort_by == 'updated':
             transactions = transactions.order_by('-updated_at')
-        elif sort_by == 'timestamp':
-            transactions = transactions.order_by('-timestamp')
         elif sort_by == 'quantity':
             transactions = transactions.order_by('-quantity')
         else:
@@ -102,13 +100,12 @@ def create_transaction(request):
     try:
         serializer = TransactionCreateSerializer(data=request.data)
         if serializer.is_valid():
-            # The serializer returns inventory object in inventory_sku field
-            inventory = serializer.validated_data['inventory_sku']
+            # Get the inventory object from validated data
+            inventory = serializer.validated_data['inventory_id']
             transaction = TransactionService.create_draft_transaction(
                 inventory_id=inventory.id,
                 transaction_type=serializer.validated_data['transaction_type'],
                 quantity=serializer.validated_data['quantity'],
-                timestamp=serializer.validated_data['timestamp'],
                 notes=serializer.validated_data.get('notes')
             )
             response_serializer = TransactionSerializer(transaction)
